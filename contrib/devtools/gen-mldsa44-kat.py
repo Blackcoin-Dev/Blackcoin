@@ -81,7 +81,9 @@ def main() -> None:
         "#endif // BITCOIN_CRYPTO_MLDSA_KAT_H",
         "",
     ])
-    args.output.write_text("\n".join(lines), encoding="utf-8")
+    # Write bytes, not text: text mode translates "\n" to the host newline
+    # (CRLF on Windows), while the provenance check compares exact LF bytes.
+    args.output.write_bytes("\n".join(lines).encode("utf-8"))
 
 
 if __name__ == "__main__":

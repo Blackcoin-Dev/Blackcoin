@@ -24,7 +24,15 @@ PINNED_ALLOWED_SIGNERS = Path(__file__).with_name(
     "blackcoin-dev-release-signing.allowed_signers"
 )
 TRUSTED_V30_1_0 = "f647dc75c9479c03e81414f145a8d233b60959c7"
+# Last main tip before introducing signed integration of outside work.
+CONTRIBUTOR_POLICY_BASE = "fd58c1658f6116c90cd2cdb06bb92b7f77a9e8ba"
 PINNED_IDENTITY_EXCEPTIONS = {
+    # GitHub-verified merge of v30.1.7 PR #61. Pin this exact historical
+    # object, as with the earlier merges below.
+    CONTRIBUTOR_POLICY_BASE: (
+        (EXPECTED_NAME, EXPECTED_EMAIL),
+        ("GitHub", "noreply@github.com"),
+    ),
     # Historical main-branch commit made by the same GitHub team account before
     # its numeric noreply address was configured. Keep this exception scoped to
     # the immutable commit; do not accept the legacy address generally.
@@ -139,7 +147,14 @@ def legacy_attribution_commits():
     return frozenset(git("rev-list", LEGACY_ATTRIBUTION_TIP, "--").splitlines())
 
 
-def verify_commit(commit):
+def claims_team_identity(identity):
+    name, email = (part.casefold() for part in identity)
+    return name == EXPECTED_NAME.casefold() or email in {
+        EXPECTED_EMAIL.casefold(), "blackcoin-dev@users.noreply.github.com",
+    }
+
+
+def verify_commit(commit, *, allow_external=False, require_team_signature=False):
     fields = git("show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", commit).split("\0", 4)
     if len(fields) != 5:
         raise RuntimeError(f"cannot parse identity metadata for {commit}")
@@ -149,6 +164,8 @@ def verify_commit(commit):
     expected_author, expected_committer = pinned_expected or (expected, expected)
     author = (author_name, author_email)
     committer = (committer_name, committer_email)
+    if allow_external and not any(map(claims_team_identity, (author, committer))):
+        return
     if author != expected_author:
         raise RuntimeError(
             f"{commit} author is {author_name} <{author_email}>; expected the release team identity"
@@ -157,6 +174,8 @@ def verify_commit(commit):
         raise RuntimeError(
             f"{commit} committer is {committer_name} <{committer_email}>; expected the release team identity"
         )
+    if require_team_signature:
+        verify_ssh_signature(commit, "commit", EXPECTED_SSH_FINGERPRINT)
     lines = message.splitlines()
     attribution = [(index, line) for index, line in enumerate(lines)
                    if ATTRIBUTION_TRAILER_RE.match(line.strip())]
@@ -164,6 +183,34 @@ def verify_commit(commit):
         if (attribution != [(len(lines) - 1, LEGACY_ATTRIBUTION_TRAILER)] or
                 commit not in legacy_attribution_commits()):
             raise RuntimeError(f"{commit} contains an additional contributor-attribution trailer")
+
+
+def verify_history(base, head, *, fork_review=False):
+    commits = git("rev-list", "--reverse", f"{base}..{head}").splitlines()
+    if not commits:
+        raise RuntimeError("source range contains no commits")
+    modern = set(git("rev-list", head, "--not", base, CONTRIBUTOR_POLICY_BASE).splitlines())
+    external = set()
+    if fork_review:
+        external = modern
+    elif modern:
+        # The first parent is the release team's integration line. Only a
+        # signed two-parent merge can vouch for an outside branch. The merge
+        # signature covers its exact parents and resulting tree.
+        merges = git("log", "--first-parent", "--merges", "--format=%H %P",
+                     f"{base}..{head}").splitlines()
+        for line in merges:
+            merge, *parents = line.split()
+            if merge not in modern or len(parents) != 2:
+                continue
+            verify_commit(merge, require_team_signature=True)
+            first, second = parents
+            external.update(git("rev-list", second, "--not", first, base,
+                                CONTRIBUTOR_POLICY_BASE).splitlines())
+    for commit in commits:
+        verify_commit(commit, allow_external=commit in external,
+                      require_team_signature=commit in modern)
+    return len(commits)
 
 
 def ssh_public_key_fingerprint(encoded_key):
@@ -295,12 +342,17 @@ def main():
     parser.add_argument("--repository", required=True)
     parser.add_argument("--actor")
     parser.add_argument("--require-actor", action="store_true")
+    parser.add_argument("--fork-pr-review", action="store_true",
+                        help="test outside fork commits before maintainer integration")
     parser.add_argument("--tag")
     parser.add_argument("--require-signatures", action="store_true")
     parser.add_argument("--require-unsigned-objects", action="store_true")
     parser.add_argument("--signing-fingerprint")
     args = parser.parse_args()
 
+    if args.fork_pr_review and (args.require_actor or args.actor or args.tag or args.require_signatures
+                                or args.require_unsigned_objects or args.signing_fingerprint):
+        raise RuntimeError("fork PR review cannot be used for a release or project dispatch")
     if args.repository != EXPECTED_REPOSITORY:
         raise RuntimeError(f"release repository must be {EXPECTED_REPOSITORY}")
     if args.require_actor and args.actor != EXPECTED_ACTOR:
@@ -314,12 +366,10 @@ def main():
 
     base = resolved_commit(args.base)
     head = resolved_commit(args.head)
+    if args.fork_pr_review:
+        base = git("merge-base", base, head)
     subprocess.run(["git", "merge-base", "--is-ancestor", base, head], check=True)
-    commits = git("rev-list", "--reverse", f"{base}..{head}").splitlines()
-    if not commits:
-        raise RuntimeError("release range contains no commits after v30.1.0")
-    for commit in commits:
-        verify_commit(commit)
+    count = verify_history(base, head, fork_review=args.fork_pr_review)
     if args.require_signatures:
         verify_ssh_signature(head, "commit", signing_fingerprint)
     if args.require_unsigned_objects:
@@ -329,7 +379,7 @@ def main():
         if args.require_unsigned_objects:
             verify_unsigned_object(f"refs/tags/{args.tag}", "tag")
 
-    print(f"Verified {len(commits)} release commit(s) through {head}")
+    print(f"Verified {count} commit(s) through {head}")
     return 0
 
 

@@ -167,6 +167,26 @@ you are not actively working on it, your pull request may be closed.
 
 Please refer to the [peer review](#peer-review) section below for more details.
 
+### Outside authors and maintainer integration
+
+Use your own Git author identity and open a pull request from your fork.
+Include the commit you tested when reporting results. A fork PR can run the
+review checks before it has a project signature. Never use the project
+account or its signing key to submit your contribution.
+
+After reviewing the exact head, a maintainer creates a two-parent merge on an
+integration branch. The first parent is the protected branch tip and the
+second is the reviewed contributor head. The maintainer authors, commits and
+SSH-signs this merge as Blackcoin-Dev using the pinned project key. This
+preserves the contributor's commits and links the reviewed work to the
+maintainer's signature. Run the required checks on that exact integration
+commit and retain the signed object when advancing the protected branch.
+Recheck the parents and rerun checks if either tip moves.
+
+Release tags, dispatch and publication continue to use the project identity.
+A first-time contributor can leave approval of the fork's CI run to the
+maintainers.
+
 ### Squashing Commits
 
 If your pull request contains fixup commits (commits that change the same line of code repeatedly) or too fine-grained
@@ -201,7 +221,7 @@ pull request to pull request.
 
 When a pull request conflicts with the target branch, you may be asked to rebase it on top of the current target branch.
 
-    git fetch https://github.com/bitcoin/bitcoin  # Fetch the latest upstream commit
+    git fetch https://github.com/Blackcoin-Dev/Blackcoin.git main
     git rebase FETCH_HEAD  # Rebuild commits on top of the new base
 
 This project aims to have a clean git history, where code changes are only made in non-merge commits. This simplifies

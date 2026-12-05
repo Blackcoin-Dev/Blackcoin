@@ -91,6 +91,11 @@ jobs:
       - name: Verify repository and source identity
         shell: bash
         env:
+          HEAD_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
+          BASE_REPOSITORY_ID: ${{ github.event.pull_request.base.repo.id }}
+          PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          HEAD_OWNER_ID: ${{ github.event.pull_request.head.repo.owner.id }}
+          BASE_OWNER_ID: ${{ github.event.pull_request.base.repo.owner.id }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || 'f647dc75c9479c03e81414f145a8d233b60959c7' }}
         run: |
           set -euo pipefail
@@ -99,7 +104,12 @@ jobs:
             --head "$TARGET_SHA"
             --repository "$GITHUB_REPOSITORY"
           )
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$HEAD_REPOSITORY_ID" &&
+                -n "$BASE_REPOSITORY_ID" && "$HEAD_REPOSITORY_ID" != "$BASE_REPOSITORY_ID" &&
+                -n "$BASE_OWNER_ID" && -n "$HEAD_OWNER_ID" && "$HEAD_OWNER_ID" != "$BASE_OWNER_ID" &&
+                -n "$PR_AUTHOR_ID" && "$PR_AUTHOR_ID" != "$BASE_OWNER_ID" ]]; then
+            args+=(--fork-pr-review)
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             args+=(--require-actor --actor "$GITHUB_ACTOR")
           fi
           python3 ci/release/verify_source_identity.py "${args[@]}"

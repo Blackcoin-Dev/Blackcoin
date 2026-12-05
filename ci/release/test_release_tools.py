@@ -3841,6 +3841,82 @@ class ReleaseToolTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "embedded tag signature"):
                 identity.verify_unsigned_object("refs/tags/v30.1.1", "tag")
 
+    def test_external_authors_need_signed_maintainer_integration(self):
+        identity = load_module("verify_source_identity")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            repo = root / "repo"
+            repo.mkdir()
+            key = root / "test-key"
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+                           check=True)
+            key_type, encoded, *_ = key.with_suffix(".pub").read_text().split()
+            fingerprint = identity.ssh_public_key_fingerprint(encoded)
+            signers = root / "signers"
+            signers.write_text(f"{identity.EXPECTED_EMAIL} {key_type} {encoded}\n")
+
+            def run(*args):
+                return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+            run("init", "-q", "-b", "main")
+            run("config", "user.name", identity.EXPECTED_NAME)
+            run("config", "user.email", identity.EXPECTED_EMAIL)
+            run("config", "gpg.format", "ssh")
+            run("config", "user.signingkey", str(key))
+            run("commit", "-q", "--allow-empty", "-S", "-m", "base")
+            base = run("rev-parse", "HEAD")
+            run("switch", "-qc", "contributor")
+            run("-c", "user.name=Outside Author", "-c", "user.email=outside@example.org",
+                "commit", "-q", "--no-gpg-sign", "--allow-empty", "-m", "fixture patch")
+            patch = run("rev-parse", "HEAD")
+            run("switch", "-q", "main")
+            run("merge", "--no-ff", "--no-gpg-sign", "-m", "unsigned integration", patch)
+            unsigned_merge = run("rev-parse", "HEAD")
+            run("switch", "-qc", "signed-integration", base)
+            run("merge", "--no-ff", "-S", "-m", "reviewed integration", patch)
+            signed_merge = run("rev-parse", "HEAD")
+            run("commit", "-q", "--no-gpg-sign", "--allow-empty", "-m", "unsigned team change")
+            unsigned_team = run("rev-parse", "HEAD")
+
+            previous = Path.cwd()
+            try:
+                os.chdir(repo)
+                with mock.patch.object(identity, "CONTRIBUTOR_POLICY_BASE", base), \
+                        mock.patch.object(identity, "PINNED_ALLOWED_SIGNERS", signers), \
+                        mock.patch.object(identity, "EXPECTED_SSH_FINGERPRINT", fingerprint):
+                    self.assertEqual(identity.verify_history(base, patch, fork_review=True), 1)
+                    with self.assertRaisesRegex(RuntimeError, "author is"):
+                        identity.verify_history(base, patch)
+                    with self.assertRaisesRegex(RuntimeError, "pinned Blackcoin-Dev SSH"):
+                        identity.verify_history(base, unsigned_merge)
+                    self.assertEqual(identity.verify_history(base, signed_merge), 2)
+                    with self.assertRaisesRegex(RuntimeError, "pinned Blackcoin-Dev SSH"):
+                        identity.verify_history(base, unsigned_team, fork_review=True)
+            finally:
+                os.chdir(previous)
+
+    def test_outside_author_cannot_claim_project_identity_in_fork_review(self):
+        identity = load_module("verify_source_identity")
+        for name, email in ((identity.EXPECTED_NAME, "outside@example.org"),
+                            ("Outside Author", identity.EXPECTED_EMAIL.upper()),
+                            ("Outside Author", "Blackcoin-Dev@users.noreply.github.com")):
+            metadata = "\0".join((name, email, "Outside Author", "outside@example.org", "patch"))
+            with self.subTest(name=name, email=email), \
+                    mock.patch.object(identity, "git", return_value=metadata):
+                with self.assertRaisesRegex(RuntimeError, "expected the release team identity"):
+                    identity.verify_commit("1" * 40, allow_external=True, require_team_signature=True)
+
+    def test_fork_review_cannot_enable_release_operations(self):
+        identity = load_module("verify_source_identity")
+        argv = ["verify_source_identity.py", "--repository", identity.EXPECTED_REPOSITORY,
+                "--head", "HEAD", "--fork-pr-review"]
+        for options in (["--require-actor"], ["--actor", identity.EXPECTED_ACTOR],
+                        ["--tag", "vtest"], ["--require-signatures"], ["--require-unsigned-objects"],
+                        ["--signing-fingerprint", identity.EXPECTED_SSH_FINGERPRINT]):
+            with self.subTest(options=options), mock.patch.object(sys, "argv", argv + options):
+                with self.assertRaisesRegex(RuntimeError, "cannot be used for a release"):
+                    identity.main()
+
     def test_source_identity_legacy_email_exception_is_sha_pinned(self):
         identity = load_module("verify_source_identity")
         legacy_sha = "4f87d05a741013d1e55fd9caa1c2a1cc4a6e570d"

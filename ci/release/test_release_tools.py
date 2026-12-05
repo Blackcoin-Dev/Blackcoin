@@ -1600,7 +1600,8 @@ class ReleaseToolTests(unittest.TestCase):
         def host_crlf_write_text(path, data, encoding=None, errors=None, newline=None):
             # Emulate Windows text mode on every host, so the test fails on
             # Linux and macOS too if the generator goes back to text output.
-            with open(path, "w", encoding=encoding, errors=errors,
+            self.assertEqual(encoding, "utf-8")
+            with open(path, "w", encoding="utf-8", errors=errors,
                       newline="\r\n" if newline is None else newline) as handle:
                 return handle.write(data)
 

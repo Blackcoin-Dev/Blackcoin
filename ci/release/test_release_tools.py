@@ -3850,13 +3850,13 @@ class ReleaseToolTests(unittest.TestCase):
             key = root / "test-key"
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
                            check=True)
-            key_type, encoded, *_ = key.with_suffix(".pub").read_text().split()
+            key_type, encoded, *_ = key.with_suffix(".pub").read_text(encoding="ascii").split()
             fingerprint = identity.ssh_public_key_fingerprint(encoded)
             signers = root / "signers"
-            signers.write_text(f"{identity.EXPECTED_EMAIL} {key_type} {encoded}\n")
+            signers.write_text(f"{identity.EXPECTED_EMAIL} {key_type} {encoded}\n", encoding="ascii")
 
             def run(*args):
-                return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+                return subprocess.check_output(["git", "-C", str(repo), *args], encoding="utf-8").strip()
 
             run("init", "-q", "-b", "main")
             run("config", "user.name", identity.EXPECTED_NAME)

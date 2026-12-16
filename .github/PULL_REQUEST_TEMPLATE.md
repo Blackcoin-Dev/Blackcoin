@@ -1,5 +1,7 @@
 <!-- Open Blackcoin Core changes here, including changes to the Qt wallet.
-     See CONTRIBUTING.md for the review process. A draft PR is welcome. -->
+     See CONTRIBUTING.md for the review process. A draft PR is welcome.
+     Check that your commits link to your GitHub profile. If the link is
+     missing or incorrect, tell us here without posting your email address. -->
 
 ## What changed?
 

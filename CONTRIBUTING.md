@@ -174,6 +174,18 @@ Include the commit you tested when reporting results. A fork PR can run the
 review checks before it has a project signature. Never use the project
 account or its signing key to submit your contribution.
 
+Before your first commit, check your [Git email settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+Use an address linked to your GitHub account. To keep your personal address
+private, use the `noreply` address from [your GitHub settings](https://github.com/settings/emails).
+After pushing to your fork, open your commit and check that the author name
+links to your profile. Tell us if the link is missing or incorrect. You can
+do that without sharing your email address in the PR.
+
+GitHub's [contributors graph](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors)
+counts nonempty commits on `main` and excludes merge commits. We keep your
+original commits, including any signatures you made, when we integrate your
+work.
+
 After reviewing the exact head, a maintainer creates a two-parent merge on an
 integration branch. The first parent is the protected branch tip and the
 second is the reviewed contributor head. The maintainer authors, commits and

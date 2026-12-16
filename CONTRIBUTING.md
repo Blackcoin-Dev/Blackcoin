@@ -24,6 +24,8 @@ as a new contributor. It also will teach you much more about the code and
 process than opening pull requests. Please refer to the [peer review](#peer-review)
 section below.
 
+For a first review that does not require a node build, try the [ML-DSA-44 startup fixture check](doc/review-mldsa44-fixtures.md). It reproduces the compiled test data and checks two signature verdicts with OpenSSL.
+
 Before you start contributing, familiarize yourself with the Blackcoin build
 system and tests. Refer to the documentation in the repository on how to build
 Blackcoin and how to run the unit tests, functional tests, and fuzz tests.

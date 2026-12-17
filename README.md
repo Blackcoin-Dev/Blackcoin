@@ -13,6 +13,11 @@ outputs, and reward and liveness rules for staking and mining.
 > Legacy operators should read the [Transition Guide](TRANSITION_GUIDE.md)
 > before upgrading. See the [Changelog](CHANGELOG.md) for what shipped in each release.
 
+**Contribute to Core.** [Choose a first issue](https://github.com/Blackcoin-Dev/Blackcoin/contribute)
+or [join a wallet review](https://github.com/Blackcoin-Dev/Blackcoin/discussions/67).
+We [keep your original commits](CONTRIBUTING.md#outside-authors-and-maintainer-integration),
+as we did for [Luiz Pereira's Windows fix](https://github.com/Blackcoin-Dev/Blackcoin/pull/75).
+
 ## Protocol V4 components
 
 - **ML-DSA-44 witness paths.** ML-DSA-44 (FIPS 204) via liboqs as the

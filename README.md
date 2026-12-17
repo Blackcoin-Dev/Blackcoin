@@ -1,5 +1,16 @@
 # Blackcoin, Quantum Quasar (Protocol V4)
 
+> **30.1.8 development branch.** This branch is for review. Version files still
+> identify 30.1.7, so include the output of `git rev-parse HEAD` in test reports.
+> For a released build, use the [30.1.7 downloads](https://projectblackcoin.org/releases/v30.1.7).
+>
+> [Luiz Pereira's Windows fix](doc/release-notes-75.md) gives new contributors
+> a place to start. [Check the generated file on Windows](https://github.com/Blackcoin-Dev/Blackcoin/issues/65)
+> or [write an offline Python test](https://github.com/Blackcoin-Dev/Blackcoin/issues/74).
+> Neither task needs a wallet. See the [30.1.8 milestone](https://github.com/Blackcoin-Dev/Blackcoin/milestone/1)
+> for wallet tests and [CONTRIBUTING.md](CONTRIBUTING.md#outside-authors-and-maintainer-integration)
+> for submitting a patch under your own name.
+
 **Project website and current release status:** [projectblackcoin.org](https://projectblackcoin.org/)
 
 Blackcoin is one of the original pure Proof-of-Stake cryptocurrencies (launched 2014).

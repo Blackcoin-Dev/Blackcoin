@@ -1,2 +1,6 @@
 src/clientversion.cpp export-subst
 *.pdf binary
+# Provenance-hashed bytes: keep LF in every checkout (see
+# contrib/devtools/quantum-crypto-provenance.json).
+contrib/devtools/gen-mldsa44-kat.py text eol=lf
+src/crypto/mldsa_kat.h text eol=lf

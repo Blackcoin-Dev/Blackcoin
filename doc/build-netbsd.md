@@ -39,7 +39,8 @@ See [dependencies.md](dependencies.md) for a complete overview.
 Clone the Blackcoin repository to a directory. All build scripts and commands will run from this directory.
 
 ```bash
-git clone https://github.com/CoinBlack/blackcoin-more.git
+git clone https://github.com/Blackcoin-Dev/Blackcoin.git
+cd Blackcoin
 ```
 
 ### 3. Install Optional Dependencies

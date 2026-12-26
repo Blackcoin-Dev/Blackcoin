@@ -42,8 +42,8 @@ If you want to build the windows installer with `make deploy` you need [NSIS](ht
 
 Acquire the source in the usual way:
 
-    git clone https://github.com/CoinBlack/blackcoin-more.git
-    cd blackcoin-more
+    git clone https://github.com/Blackcoin-Dev/Blackcoin.git
+    cd Blackcoin
 
 ## Building for 64-bit Windows
 

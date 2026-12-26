@@ -63,7 +63,8 @@ Now that all the required dependencies are installed, let's clone the Blackcoin 
 All build scripts and commands will run from this directory.
 
 ``` bash
-git clone https://github.com/CoinBlack/blackcoin-more.git
+git clone https://github.com/Blackcoin-Dev/Blackcoin.git
+cd Blackcoin
 ```
 
 ### 5. Install Optional Dependencies

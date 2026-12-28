@@ -1,15 +1,14 @@
 # Blackcoin, Quantum Quasar (Protocol V4)
 
-> **30.1.8 development branch.** This branch is for review. Version files still
-> identify 30.1.7, so include the output of `git rev-parse HEAD` in test reports.
+> **30.1.8 development branch.** For a fresh checkout, follow the
+> [review instructions](doc/release-notes-84.md). Version files still identify
+> 30.1.7, so include the output of `git rev-parse HEAD` in test reports.
 > For a released build, use the [30.1.7 downloads](https://projectblackcoin.org/releases/v30.1.7).
 >
-> [Luiz Pereira's Windows fix](doc/release-notes-75.md) gives new contributors
-> a place to start. [Check the generated file on Windows](https://github.com/Blackcoin-Dev/Blackcoin/issues/65)
+> To contribute without a wallet, [check the generated file on Windows](https://github.com/Blackcoin-Dev/Blackcoin/issues/65)
 > or [write an offline Python test](https://github.com/Blackcoin-Dev/Blackcoin/issues/74).
-> Neither task needs a wallet. See the [30.1.8 milestone](https://github.com/Blackcoin-Dev/Blackcoin/milestone/1)
-> for wallet tests and [CONTRIBUTING.md](CONTRIBUTING.md#outside-authors-and-maintainer-integration)
-> for submitting a patch under your own name.
+> See the [30.1.8 milestone](https://github.com/Blackcoin-Dev/Blackcoin/milestone/1)
+> for wallet tests.
 
 **Project website and current release status:** [projectblackcoin.org](https://projectblackcoin.org/)
 
@@ -31,8 +30,9 @@ outputs, and reward and liveness rules for staking and mining.
 
 **Contribute to Core.** [Choose a first issue](https://github.com/Blackcoin-Dev/Blackcoin/contribute)
 or [join a wallet review](https://github.com/Blackcoin-Dev/Blackcoin/discussions/67).
-We [keep your original commits](CONTRIBUTING.md#outside-authors-and-maintainer-integration),
-as we did for [Luiz Pereira's Windows fix](https://github.com/Blackcoin-Dev/Blackcoin/pull/75).
+We [keep your original commits](CONTRIBUTING.md#outside-authors-and-maintainer-integration).
+See [Luiz Pereira's Windows fix](doc/release-notes-75.md) and
+[Jeremy Justus's checkout corrections](doc/release-notes-84.md).
 
 ## Protocol V4 components
 

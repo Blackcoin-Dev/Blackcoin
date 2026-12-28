@@ -13,16 +13,26 @@
 
 **Project website and current release status:** [projectblackcoin.org](https://projectblackcoin.org/)
 
-Blackcoin is one of the original pure Proof-of-Stake cryptocurrencies (launched 2014).
+Blackcoin (BLK) [launched in 2014](https://projectblackcoin.org/about).
+Since block 10,001, Blackcoin has required proof of stake to produce a block.
 **Quantum Quasar (Protocol V4)** adds ML-DSA-44 (FIPS 204) signature verification
 for specified witness paths, a scheduled migration from legacy elliptic-curve
 outputs, and reward and liveness rules for staking and mining.
+
+> **Before sending BLK**, [check your node's branch](TRANSITION_GUIDE.md#legacy-blackcoin-operators).
+> Quantum Quasar and Blackcoin More record different blocks at height 6,131,636.
+> Ask the receiving service which branch it credits.
 
 > **New here?** Read the Quantum Quasar White Paper
 > ([PDF](doc/whitepaper-quantum-quasar.pdf) / [Markdown](doc/whitepaper-quantum-quasar.md))
 > for the v30.1.1 protocol overview, worked examples, and listed consensus constants.
 > Legacy operators should read the [Transition Guide](TRANSITION_GUIDE.md)
 > before upgrading. See the [Changelog](CHANGELOG.md) for what shipped in each release.
+
+**Contribute to Core.** [Choose a first issue](https://github.com/Blackcoin-Dev/Blackcoin/contribute)
+or [join a wallet review](https://github.com/Blackcoin-Dev/Blackcoin/discussions/67).
+We [keep your original commits](CONTRIBUTING.md#outside-authors-and-maintainer-integration),
+as we did for [Luiz Pereira's Windows fix](https://github.com/Blackcoin-Dev/Blackcoin/pull/75).
 
 ## Protocol V4 components
 
@@ -272,14 +282,15 @@ python3 test/functional/test_runner.py
 
 ## Relationship to Blackcoin More
 
-Blackcoin Quantum Quasar is a fork of, and an advancement of,
-[CoinBlack/blackcoin-more](https://github.com/CoinBlack/blackcoin-more). It targets the **same
-Blackcoin network**, Quantum Quasar is a consensus upgrade for the existing chain, not a new
-coin. All code here is MIT-licensed and **free to be re-incorporated upstream**; contributions
-in either direction are welcome. Mainnet phase membership is height-authoritative. The
-whitelist height, Gold Rush and Migration boundaries, and Final Lockout height are consensus
-rules, so every node that wishes to remain on the same chain must use identical height values.
-The retained timestamp anchors are nominal forecasts, not mainnet phase boundaries.
+Blackcoin Quantum Quasar derives from
+[CoinBlack/blackcoin-more](https://github.com/CoinBlack/blackcoin-more).
+Both branches record the same hash at block 6,131,635.
+[Compare the next block](https://projectblackcoin.org/verify#branch-check)
+to see where their histories diverge. The MIT license permits reuse upstream.
+Contributions in either direction are welcome.
+
+On Quantum Quasar, block heights determine the whitelist snapshot, the Gold Rush
+and Migration boundaries, and Final Lockout. Calendar dates are estimates.
 
 ## Development notes
 

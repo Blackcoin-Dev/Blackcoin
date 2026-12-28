@@ -223,8 +223,8 @@ Setup and Build Example: Arch Linux
 This example lists the steps necessary to setup and build a command line only distribution of the latest changes on Arch Linux:
 
     pacman --sync --needed autoconf automake boost gcc git libevent curl openssl perl libtool make pkgconf python sqlite
-    git clone https://github.com/CoinBlack/blackcoin-more.git
-    cd blackcoin-more/
+    git clone https://github.com/Blackcoin-Dev/Blackcoin.git
+    cd Blackcoin
     ./autogen.sh
     ./configure
     make check

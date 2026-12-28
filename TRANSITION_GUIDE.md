@@ -2,9 +2,26 @@
 
 ## Legacy Blackcoin Operators
 
-Blackcoin is the Protocol V4 upgrade path for the legacy Blackcoin
-network. v30.1.1 retains the existing chain history and introduces an explicit
-upgrade boundary for v30.1.0 chainstate data.
+This guide covers Blackcoin Quantum Quasar (QQ). Before following the upgrade
+steps, check the history on a synced node with this read-only command.
+
+```bash
+blackcoin-cli getblockhash 6131636
+```
+
+Compare all 64 characters with the [two block records](https://projectblackcoin.org/verify#branch-check).
+
+- Quantum Quasar (QQ)
+  `2eb4f5cae50e962e1b53a6b8086ff58e4148424e3448d074428ace7ef4fb7089`
+- Blackcoin More
+  `6c4cf9de86d9791779f6be345b0679b55e5482c6a10151aaff08b534b7d30352`
+
+If the hash differs from QQ or your node cannot return it, stop here.
+Keep your wallet backups and data directory intact. The v30.1.0 to v30.1.1
+test below rebuilds QQ chainstate and cannot move transactions between branches.
+
+A matching hash identifies the history at that height only. Before a deposit,
+ask the service which branch it credits and compare a recent block hash too.
 
 ## Current Schedule in Code
 
@@ -82,18 +99,16 @@ Preserve wallets and all available block files.
 
 ## Gold Rush
 
-Gold Rush rewards are tracked in the upgraded Shadow Network ledger while the
-base Blackcoin ledger remains legacy-compatible. Upgraded wallets publish
-fee-paying, legacy-valid OP_RETURN transactions for Gold Rush participation;
-legacy nodes can still relay and mine the underlying transactions, while
-upgraded nodes interpret the `QQSIGNAL` and `QQSPROOF` payloads as shadow-ledger
-credits.
+During Gold Rush, upgraded wallets use the legacy OP_RETURN transaction
+format to publish fee-paying `QQSIGNAL` and `QQSPROOF` messages. QQ nodes
+interpret these messages under the Shadow Network reward rules. A transaction
+ID can appear on both branches, so check its block hash when reconciling it.
 
 Gold Rush reward credits are not spendable on the base legacy rules. Upgraded
 nodes keep those credits in authenticated synthetic state and defer ordinary
 v14/v16 funding and ML-DSA spending until the post-Gold-Rush Migration phase.
-This keeps the Gold Rush bridge legacy-compatible; the hard-fork spend phase
-begins when Migration starts. Witness-v15 EUTXO funding and spending do not
+
+Witness-v15 EUTXO funding and spending do not
 activate in Migration or Final: v30.1.1 freezes v15 because its commitment does
 not authenticate a quantum owner.
 
